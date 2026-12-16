@@ -1,0 +1,25 @@
+# Secrets and OAuth tokens (never commit)
+client_secret*.json
+*credentials*.json
+token.json
+token_readonly.json
+.env
+mouqa_inventory.csv
+mouqa_final_comparison.csv
+mouqa_final_report.txt
+
+# Python environments and caches
+.venv/
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# Web server runtime data, build output, and local env
+web/.data/
+web/public/
+web/.env
+
+# Generated sync inventory/dry-run reports and Drive updater folder
+drive_sync/
+drive_sync/reports/

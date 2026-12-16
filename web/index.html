@@ -11,18 +11,23 @@
 <div class="page">
 <header>
  <div class="logo" aria-label="Mauqa"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M2 40q7-2 14-9Q9 31 6 29c11-1 16-4 23-13C32 7 36 3 45 3q11 1 12 13c1 15-9 27-25 27l2 4h5v2H24v-2h5l-3-5Q10 45 2 40Z"/><circle cx="48" cy="12" r="1.8" fill="var(--paper)"/><path fill="#f68c35" d="M55 11l9 4-9 2z"/></svg>mauqa</div>
- <nav><button data-do="explore" data-t="Explore|Dhoondein"></button><button data-do="about" data-t="How it works|Kaise kaam karta hai"></button></nav>
+ <nav><button data-do="explore" data-t="Explore|Dhoondein"></button><button data-do="feed" data-t="Feed|Feed"></button><button data-do="about" data-t="How it works|Kaise kaam karta hai"></button></nav>
  <div class="controls">
   <button class="row" id="lang" data-do="lang"><i data-ico="globe"></i><span>English</span><i>/</i><span>Roman Urdu</span></button>
   <button id="theme" class="iconbtn" data-do="theme"></button>
   <button id="saved" class="row" data-do="saved"><i data-ico="bookmark"></i><span data-t="Saved|Mehfooz"></span></button>
+  <button id="account" class="account" data-do="account" disabled>Sign in</button>
  </div>
 </header>
+<button id="session-message" data-do="account" role="status" hidden></button>
 <main>
  <section class="copy">
   <h1><span data-t="Find your next|Apna mauqa"></span><em><span data-t="opportunity.|dhoondein." id="em"></span><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M1 23C56 6 221 -8 294 16Q302 20 294 23C214 7 90 13 7 29Q-2 31 1 23Z"/></svg></em></h1>
-  <p data-t="Scholarships and internships in Pakistan and abroad, matched to your skills and budget.|Apni skills aur budget ke mutabiq Pakistan aur duniya bhar mein scholarships aur internships dhoondein."></p>
-  <button class="pill" data-do="match"><span data-t="Find my matches|Mere liye dhoondein"></span><i data-ico="arrow"></i></button>
+  <p data-t="Discover scholarships and internships that match your education, skills and financial needs.|Apni taleem, skills aur maali zaroorat ke mutabiq scholarships aur internships dhoondein."></p>
+  <div class="hero-tools">
+   <button class="pill" data-do="finder"><i data-ico="scope"></i><span id="start-label">Find My Matches</span></button>
+   <button class="pill outline" data-do="check"><i data-ico="shield"></i><span data-t="Check a Scholarship|Scholarship Check Karein"></span></button>
+  </div>
   <button class="note" data-do="reminders"><i data-ico="bell"></i><span data-t="Get reminders before deadlines|Deadline se pehle yaad dilayein"></span></button>
  </section>
  <section class="sky" aria-label="Mauqa">
@@ -39,6 +44,7 @@
 </main>
 <button id="guide" data-do="guide" aria-haspopup="dialog"><span class="caption" data-t="Ask Pip|Pip se poochein"></span><span class="bird"><img src="../assets/Pip.png" alt=""><canvas hidden aria-hidden="true"></canvas></span></button>
 </div>
+<section id="feed-app" class="feed-app" hidden></section>
 <dialog aria-labelledby="title">
  <div><h2 id="title"></h2><button data-do="close" class="iconbtn"><i data-ico="close"></i></button></div>
  <div id="body"></div><output id="notice" role="status"></output>
@@ -46,5 +52,9 @@
 <script src="opportunities.js"></script>
 <script src="viewers.js"></script>
 <script src="pip.js"></script>
+<script src="agents/finder.js"></script>
+<script src="agents/scam.js"></script>
+<script src="agents/agent.js"></script>
+<script src="feed.js"></script>
 <script src="app.js"></script>
 </body></html>

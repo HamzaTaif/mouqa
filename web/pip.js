@@ -18,7 +18,12 @@ function askPip(text,ur,programs,profile={}) {
     ['kp-internships',/\b(kp internship portal|khyber pakhtunkhwa internships?)\b/],
     ['unicef',/\bunicef\b/],['digiskills',/\bdigi ?skills?\b/],
     ['cs50x',/\b(cs ?50x?|harvard)\b/],['pmnia',/\b(pmnia|national innovation|innovation award|prime minister)\b/],
-    ['breakthrough',/\bbreakthrough\b/]
+    ['breakthrough',/\bbreakthrough\b/],
+    ['bisp-taleemi',/\b(bisp|benazir|tale+mi|kafa+lat)\b/],['uwc-pakistan',/\buwc\b/],
+    ['lums-nop',/\b(lums|nop|national outreach)\b/],['kpef',/\b(kpef|education foundation)\b/],
+    ['reach-oxford',/\boxford\b/],['shaukat-khanum',/\b(shaukat khan[au]m|skmch)\b/],
+    ['outreachy',/\boutreachy\b/],['wbg-pioneers',/\b(world bank|wbg|pioneers)\b/],
+    ['usefp',/\b(usefp|fulbright)\b/],['daad',/\bdaad\b/]
   ].filter(([,re])=>has(re)).map(([id])=>id);
   const categories=[
     ['scholarships',/\b(scholarships?|scholarshipen|scholarshipain|scholorships?|wazifa|wazeefa|wazaif|bursaries)\b/],
