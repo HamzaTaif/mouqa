@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>Mauqa • Student opportunities</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="page">
+<header>
+ <div class="logo" aria-label="Mauqa"><svg viewBox="0 0 64 52" aria-hidden="true"><path d="M2 40q7-2 14-9Q9 31 6 29c11-1 16-4 23-13C32 7 36 3 45 3q11 1 12 13c1 15-9 27-25 27l2 4h5v2H24v-2h5l-3-5Q10 45 2 40Z"/><circle cx="48" cy="12" r="1.8" fill="var(--paper)"/><path fill="#f68c35" d="M55 11l9 4-9 2z"/></svg>mauqa</div>
+ <nav><button data-do="explore" data-t="Explore|Dhoondein"></button><button data-do="about" data-t="How it works|Kaise kaam karta hai"></button></nav>
+ <div class="controls">
+  <button class="row" id="lang" data-do="lang"><i data-ico="globe"></i><span>English</span><i>/</i><span>Roman Urdu</span></button>
+  <button id="theme" class="iconbtn" data-do="theme"></button>
+  <button id="saved" class="row" data-do="saved"><i data-ico="bookmark"></i><span data-t="Saved|Mehfooz"></span></button>
+ </div>
+</header>
+<main>
+ <section class="copy">
+  <h1><span data-t="Find your next|Apna mauqa"></span><em><span data-t="opportunity.|dhoondein." id="em"></span><svg viewBox="0 0 300 30" preserveAspectRatio="none" aria-hidden="true"><path d="M1 23C56 6 221 -8 294 16Q302 20 294 23C214 7 90 13 7 29Q-2 31 1 23Z"/></svg></em></h1>
+  <p data-t="Scholarships and internships in Pakistan and abroad, matched to your skills and budget.|Apni skills aur budget ke mutabiq Pakistan aur duniya bhar mein scholarships aur internships dhoondein."></p>
+  <button class="pill" data-do="match"><span data-t="Find my matches|Mere liye dhoondein"></span><i data-ico="arrow"></i></button>
+  <button class="note" data-do="reminders"><i data-ico="bell"></i><span data-t="Get reminders before deadlines|Deadline se pehle yaad dilayein"></span></button>
+ </section>
+ <section class="sky" aria-label="Mauqa">
+  <div id="dust" aria-hidden="true"></div>
+  <div id="orbit">
+    <img src="../assets/Constellation.png" alt=""><canvas aria-hidden="true" hidden></canvas>
+    <button data-cat="scholarships" class="star"><span>Scholarships</span></button>
+    <button data-cat="internships" class="star"><span>Internships</span></button>
+    <button data-cat="courses" class="star"><span>Courses</span></button>
+    <button data-cat="competitions" class="star"><span>Competitions</span></button>
+  </div>
+  <div class="hint"><i data-ico="move"></i><span data-t="Drag to rotate · Select a star to explore|Ghumane ke liye drag karein · Sitara chunein"></span></div>
+ </section>
+</main>
+<button id="guide" data-do="guide" aria-haspopup="dialog"><span class="caption" data-t="Ask Pip|Pip se poochein"></span><span class="bird"><img src="../assets/Pip.png" alt=""><canvas hidden aria-hidden="true"></canvas></span></button>
+</div>
+<dialog aria-labelledby="title">
+ <div><h2 id="title"></h2><button data-do="close" class="iconbtn"><i data-ico="close"></i></button></div>
+ <div id="body"></div><output id="notice" role="status"></output>
+</dialog>
+<script src="opportunities.js"></script>
+<script src="viewers.js"></script>
+<script src="pip.js"></script>
+<script src="app.js"></script>
+</body></html>
