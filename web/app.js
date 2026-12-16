@@ -74,13 +74,23 @@ const para=t=>'<p>'+t+'</p>';
 const primary=(action,text)=>'<button class="pill full" data-do="'+action+'">'+text+ico('arrow')+'</button>';
 function guide(){
   const intro='<div class="lead"><img alt="" src="'+$('#guide img').src+'">'+para(tr('I’m Pip. What would you like help with?','Main Pip hoon. Kis cheez mein madad chahiye?'))+'</div>';
-  panel(tr('Hi there!','Assalam o alaikum!'),intro+'<form id="ask" class="ask"><input name="q" required maxlength="200" aria-label="Ask Pip" placeholder="'+tr('Try “Free coding courses”','Muft coding courses batao')+'"><button class="thin">'+tr('Ask','Poochein')+'</button></form><div id="reply" aria-live="polite"></div><div class="options">'+prompt('match',tr('Find a match for my skills','Meri skills se miltay mauqay'))+prompt('scholarships',tr('I need help with fees','Fees mein madad chahiye'))+prompt('career',tr('Explore career paths','Career ke rastay dekhein'))+prompt('internships',tr('Show me internships','Internships dikhaein'))+prompt('reminders',tr('Remind me to apply','Apply karna yaad dilayein'))+prompt('saved',tr('My saved opportunities','Mere mehfooz mauqay'))+'</div>',true);
+  panel(tr('Hi there!','Assalam o alaikum!'),intro+'<form id="ask" class="ask"><input name="q" required maxlength="200" aria-label="Ask Pip" placeholder="'+tr('Try “Free coding courses”','Muft coding courses batao')+'"><button class="thin">'+tr('Ask','Poochein')+'</button></form><div id="reply" aria-live="polite"></div><div class="options">'+prompt('match',tr('Find a match for my skills','Meri skills se miltay mauqay'))+prompt('scholarships',tr('Scholarships & fee help','Scholarships aur fees madad'))+prompt('internships',tr('Show me internships','Internships dikhaein'))+prompt('courses',tr('Free & online courses','Muft aur online courses'))+prompt('competitions',tr('Competitions & challenges','Muqablay aur challenges'))+prompt('career',tr('Explore career paths','Career ke rastay dekhein'))+prompt('reminders',tr('Remind me to apply','Apply karna yaad dilayein'))+prompt('saved',tr('My saved opportunities','Mere mehfooz mauqay'))+'</div>',true);
   const f=$('#ask');
+  const btn=p=>'<button class="prompt" data-show="'+p.id+'">'+esc(p.name)+ico('arrow')+'</button>';
   f.onsubmit=e=>{
     e.preventDefault();
     const q=f.elements.q.value.trim();if(!q)return;
     const ans=askPip(q,ur,programs,profile);
-    $('#reply').innerHTML='<p>'+esc(ans.text||ans)+'</p>'+(ans.ids||[]).map(find).filter(Boolean).map(p=>'<button class="prompt" data-show="'+p.id+'">'+esc(p.name)+ico('arrow')+'</button>').join('');
+    let out='<p>'+esc(ans.text||ans)+'</p>';
+    if(ans.groups&&ans.groups.length>1){
+      out+=ans.groups.map(g=>{
+        const list=g.ids.map(find).filter(Boolean);
+        return list.length?'<div class="reply-group"><h3 class="cat-head"><span>'+esc(category[g.cat]||g.cat)+'</span><small>'+list.length+'</small></h3>'+list.map(btn).join('')+'</div>':'';
+      }).join('');
+    }else{
+      out+=(ans.ids||[]).map(find).filter(Boolean).map(btn).join('');
+    }
+    $('#reply').innerHTML=out;
     f.elements.q.select();
   };
 }
@@ -89,7 +99,7 @@ function about(){
 }
 const progress=read('steps',{})||{}, alerts=read('alerts',{})||{};
 const phases=()=>[tr('Saved','Mehfooz'),tr('Preparing','Tayyari'),tr('Applied','Apply kar diya'),tr('Selected','Select ho gaya'),tr('Closed','Band')];
-let profile={level:'',skills:'',support:'either',first:'',email:''},scope='all',listType='explore';
+let profile={level:'',skills:'',support:'either',first:'',email:''},scope='all',catScope='all',listType='explore';
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 function match(){
  const choices=[['',tr('Choose a level','Taleem chunein')],['school','Matric'],['college','Intermediate / A levels'],['bachelors',tr('Bachelor’s','Bachelors')],['postgrad','Masters / MPhil / PhD']];
@@ -151,36 +161,52 @@ document.addEventListener('change',e=>{
  const id=e.target.dataset.status;
  if(id&&find(id)){progress[id]=Number(e.target.value);write('steps',progress)}
 });
-function results(type,filter='all',preserve=false){
+function results(type,filter='all',preserve=false,catFilter='all'){
  const prior=dialog.scrollTop;
- listType=type;scope=filter;
- const isSaved=type==='saved',isMatch=type==='matches';
- let items=programs.filter(p=>(!isMatch||p.id!=='sbp-summer')&&(!type.startsWith('one-')||type==='one-'+p.id)&&(!isSaved||saved.has(p.id))&&(!category[type]||p.category===type)&&(!isMatch||p.levels.includes(profile.level))&&(scope==='all'||scope===p.scope)).map(relevant);
- if(isMatch)items.sort((a,b)=>b.score-a.score);
+ listType=type;scope=filter;catScope=catFilter;
+ const isSaved=type==='saved',isMatch=type==='matches',multiCat=isSaved||isMatch||type==='explore';
+ const order=['scholarships','internships','courses','competitions'];
+ let baseItems=programs.filter(p=>(!isMatch||p.id!=='sbp-summer')&&(!type.startsWith('one-')||type==='one-'+p.id)&&(!isSaved||saved.has(p.id))&&(!category[type]||p.category===type)&&(!isMatch||p.levels.includes(profile.level))&&(scope==='all'||scope===p.scope)).map(relevant);
+ if(isMatch)baseItems.sort((a,b)=>b.score-a.score);
+ const counts=Object.fromEntries(order.map(c=>[c,baseItems.filter(x=>x.p.category===c).length]));
+ let items=multiCat&&catScope!=='all'?baseItems.filter(x=>x.p.category===catScope):baseItems;
  const title=type.startsWith('one-')?tr('Programme details','Programme ki tafseel'):category[type]||(isSaved?tr('Saved','Mehfooz mauqay'):isMatch?tr('Your matches','Aap ke matches'):tr('Explore programmes','Programmes dekhein'));
- const filters='<div class="filters">'+[['all',tr('All','Sab')],['pk','Pakistan'],['global',tr('Global','Duniya bhar')]].map(([id,text])=>'<button class="thin '+(id===scope?'sel':'')+'" data-scope="'+id+'" aria-pressed="'+(scope===id)+'">'+text+'</button>').join('')+'</div>';
+ const catFilters=multiCat?'<div class="filters cat-filters" role="group" aria-label="'+tr('Category filter','Category chunein')+'">'+[['all',tr('All','Sab'),baseItems.length],...order.map(c=>[c,category[c],counts[c]])].map(([id,text,n])=>'<button class="thin '+(id===catScope?'sel':'')+'" data-cat-filter="'+id+'" aria-pressed="'+(catScope===id)+'">'+text+' <span class="count">'+n+'</span></button>').join('')+'</div>':'';
+ const filters=catFilters+'<div class="filters">'+[['all',tr('All','Sab')],['pk','Pakistan'],['global',tr('Global','Duniya bhar')]].map(([id,text])=>'<button class="thin '+(id===scope?'sel':'')+'" data-scope="'+id+'" aria-pressed="'+(scope===id)+'">'+text+'</button>').join('')+'</div>';
  const small='<p class="muted summary">'+tr('Programme guide only. Check current openings, eligibility and dates on the official site.','Yeh sirf rehnumai hai. Maujooda vacancies, ahliyat aur tareekh official website par check karein.')+'</p>';
  let html=isMatch?'<p class="muted">'+tr('Sorted by study level, skills and fee support.','Taleem, skills aur fees mein madad ke mutabiq tarteeb di gayi hai.')+' <button class="link" data-do="match">'+tr('Edit','Badlein')+'</button></p>':'';
  if(isMatch)html+='<button class="link" data-do="career">'+tr('Explore career paths','Career ke rastay dekhein')+'</button>';
  if(isMatch&&profile.first)html='<p><b>'+esc(profile.first)+'</b></p>'+html;
  if(type.startsWith('one-'))html+='<p><button class="link" data-do="guide">'+tr('Back to Pip','Pip par wapas')+'</button></p>';
- else if(items.length||scope!=='all')html+='<input id="lookup" type="search" aria-label="Search" placeholder="'+tr('Search by name or skill','Naam ya skill se dhoondein')+'">'+filters+'<p id="empty" hidden>'+tr('No matches. Try another keyword.','Koi match nahi mila. Doosra lafz likhein.')+'</p>';
+ else if(baseItems.length||scope!=='all'||catScope!=='all')html+='<input id="lookup" type="search" aria-label="Search" placeholder="'+tr('Search by name or skill','Naam ya skill se dhoondein')+'">'+filters+'<p id="empty" hidden>'+tr('No matches. Try another keyword.','Koi match nahi mila. Doosra lafz likhein.')+'</p>';
  html+=small;
- if(!items.length)html+=para(isSaved&&!saved.size?tr('Use the bookmark on a programme to keep it here.','Programme ke paas bookmark dabayein taake yahan save ho jaye.'):tr('No programmes in this selection.','Is filter mein koi programme nahi mila.'))+primary('explore',tr('See all programmes','Sab programmes dekhein'));
- for(const {p,topics,aid} of items){
+ if(!items.length)html+=para(isSaved&&!saved.size?tr('Use the bookmark on a programme to keep it here.','Programme ke paas bookmark dabayein taake yahan save ho jaye.'):tr('No programmes in this selection.','Is filter mein koi programme nahi mila.'))+(multiCat&&catScope!=='all'?'<button class="pill full" data-cat-filter="all">'+tr('Show all categories','Sab categories dikhaein')+ico('arrow')+'</button>':primary('explore',tr('See all programmes','Sab programmes dekhein')));
+ const card=({p,topics,aid})=>{
    const keep=saved.has(p.id), name=esc(p.name)+(p.id==='sbp-summer'?tr(' (archive)',' (purana record)'):'');
    const why=[tr('Study level','Taleem'),...topics.map(esc),...(aid?[tr('Fee support, free study or stipend','Fees mein madad, muft course ya wazifa')]:[])].join(' · ');
-   html+='<article><div class="split"><div><span class="cap">'+category[p.category]+' · '+(p.scope==='pk'?'Pakistan':tr('Global','Duniya bhar'))+'</span><h3>'+name+'</h3><small>'+esc(p.org)+'</small></div><button class="iconbtn keep" data-keep="'+p.id+'" aria-pressed="'+keep+'" aria-label="'+tr('Save ','Mehfooz karein ')+name+'">'+ico('bookmark')+'</button></div>'+para(esc(tr(p.en,p.ur)))+(isMatch?'<p class="muted summary">'+tr('Matched on ','Wajah · ')+why+'</p>':'')+'<div class="split"><a class="link" target="_blank" rel="noopener noreferrer" href="'+esc(p.url)+'">'+tr('Official site','Official website')+ico('ext')+'</a><button class="thin" data-remind="'+p.id+'">'+ico('cal')+tr('Remind me','Yaad dilayein')+'</button></div>'+(isSaved?tracker(p)+checklist(p):'')+'</article>';
+   return '<article data-id="'+p.id+'"><div class="split"><div><span class="cap">'+category[p.category]+' · '+(p.scope==='pk'?'Pakistan':tr('Global','Duniya bhar'))+'</span><h3>'+name+'</h3><small>'+esc(p.org)+'</small></div><button class="iconbtn keep" data-keep="'+p.id+'" aria-pressed="'+keep+'" aria-label="'+tr('Save ','Mehfooz karein ')+name+'">'+ico('bookmark')+'</button></div>'+para(esc(tr(p.en,p.ur)))+(isMatch?'<p class="muted summary">'+tr('Matched on ','Wajah · ')+why+'</p>':'')+'<div class="split"><a class="link" target="_blank" rel="noopener noreferrer" href="'+esc(p.url)+'">'+tr('Official site','Official website')+ico('ext')+'</a><button class="thin" data-remind="'+p.id+'">'+ico('cal')+tr('Remind me','Yaad dilayein')+'</button></div>'+(isSaved?tracker(p)+checklist(p):'')+'</article>';
+ };
+ if(multiCat&&catScope==='all'&&items.length){
+   for(const cat of order){
+     const group=items.filter(x=>x.p.category===cat);
+     if(!group.length)continue;
+     html+='<section class="cat-group" data-group="'+cat+'"><h3 class="cat-head"><span>'+category[cat]+'</span><small>'+group.length+'</small></h3>'+group.map(card).join('')+'</section>';
+   }
+ }else{
+   html+=items.map(card).join('');
  }
  panel(title,html);
  const lookup=$('#lookup');
  if(lookup)lookup.oninput=()=>{
    const q=lookup.value.toLowerCase().trim().split(/\s+/);
    let count=0;
-   all('#body article').forEach((el,i)=>{
-     const p=items[i].p;
+   all('#body article').forEach(el=>{
+     const p=find(el.dataset.id);
      const terms=[p.name,p.org,p.tags,p.en,p.ur,p.category].join(' ').toLowerCase();
      el.hidden=!q.every(x=>terms.includes(x));if(!el.hidden)count++;
+   });
+   all('#body .cat-group').forEach(sec=>{
+     sec.hidden=![...sec.querySelectorAll('article')].some(a=>!a.hidden);
    });
    $('#empty').hidden=count!==0;
  };
@@ -215,16 +241,17 @@ const actions={
 };
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- const {do:action,cat,scope:area,keep,remind}=b.dataset;
+ const {do:action,cat,scope:area,catFilter,keep,remind}=b.dataset;
  if(b.dataset.show&&find(b.dataset.show))return results("one-"+b.dataset.show);
  if(keep){
    if(saved.has(keep)){saved.delete(keep);for(let i=0;i<3;i++)delete checkState[keep+'-'+i];write('checklist',checkState);delete progress[keep];delete alerts[keep];write('steps',progress);write('alerts',alerts);}else saved.add(keep);
    const persist=write('saved',[...saved]);
-   if(listType==='saved')results('saved',scope,true);
+   if(listType==='saved')results('saved',scope,true,catScope);
    else b.setAttribute('aria-pressed',String(saved.has(keep)));
    notice.textContent=!persist?tr('Changes last until this tab closes.','Tab band hone tak tabdeeli rahegi.'):saved.has(keep)?tr('Saved on this device.','Is device par save ho gaya.'):tr('Removed from saved.','Mehfooz fehrist se hata diya.');
    clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.textContent='',1950);
- }else if(area)results(listType,area);
+ }else if(catFilter)results(listType,scope,false,catFilter);
+ else if(area)results(listType,area,false,catScope);
  else if(remind)reminder(remind);
  else if(cat||category[action])results(cat||action);
  else if(actions[action])actions[action]();

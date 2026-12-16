@@ -37,7 +37,7 @@ function askPip(text,ur,programs,profile={}) {
   const full=has(/\b(full|fully|100 percent|poori|mukammal)\b/);
   const free=has(/\b(free|muft|mufat|bina fees|without fees)\b/);
   const aid=fees||free||full||has(/\b(aid|fund\w*|paid|stipend|stipends|mahana|salary)\b/);
-  const explicit=has(/\b(opportunit\w*|matches|match|recommend\w*|suggest\w*|mauq\w*|mouq\w*|program\w*|options|skills?|profile)\b/);
+  const explicit=has(/\b(opportunit\w*|matches|match|recommend\w*|suggest\w*|mauq\w*|mouq\w*|program\w*|options|skills?|profile|everything|all|sab|saari|sari)\b/);
   const vocab=new Set(programs.flatMap(p=>p.tags.split(' ')));
   const tokens=s=>[...new Set(clean(s).split(' ').map(t=>({kpk:'kp',graphic:'graphics',designer:'design',modeling:'modelling',coder:'coding',code:'coding',developer:'software',tech:'technology',maths:'math'})[t]||t).filter(t=>vocab.has(t)&&!['it','matric','international','undergraduate','fees','aid','tuition','masters','phd'].includes(t)))];
   const topic=tokens(q), prior=tokens(profile?.skills);
@@ -69,13 +69,22 @@ function askPip(text,ur,programs,profile={}) {
   }
   const rows=ranked.sort((a,b)=>b.score-a.score);
   if(!rows.length)return tr('I found no close match in this guide. Try a broader location or a different programme type.','Is guide mein qareebi match nahi mila. Jagah ya programme ki qisam badal kar dekhein.');
-  const matches=rows.filter(r=>r.hits), list=(matches.length?matches:rows).slice(0,3).map(r=>r.p);
-  const first=list[0], detail=tr(first.en,first.ur);
+  const matches=rows.filter(r=>r.hits), pool=matches.length?matches:rows;
+  const order=['scholarships','internships','courses','competitions'];
+  const perCat=categories.length===1||named.length?4:3;
+  const groups=order.map(cat=>({
+    cat,
+    ids:pool.filter(r=>r.p.category===cat).slice(0,perCat).map(r=>r.p.id)
+  })).filter(g=>g.ids.length);
+  const first=programs.find(p=>p.id===groups[0].ids[0]), detail=tr(first.en,first.ur);
   const status=tr('Confirm openings and requirements on the official site.','Official website par openings aur sharaait check karein.');
   const uncertain=topic.length&&!matches.length&&!named.length;
   const note=full?tr('Check which expenses are excluded.','Dekhein kaun se kharchay shamil nahi hain.'):
     uncertain?tr('These are broader options. Check the exact subject or location.','Yeh aam options hain. Apna mazmoon ya shehar zaroor check karein.'):apply?instructions:status;
-  const answer=deadline||reminder?[deadline?dateText:'',reminder?how:''].filter(Boolean).join(' '):
-    detail+' '+note;
-  return {text:answer,ids:list.map(p=>p.id)};
+  const catNames={scholarships:'Scholarships',internships:'Internships',courses:'Courses',competitions:tr('Competitions','Muqablay')};
+  const summary=groups.length>1
+    ?tr('I separated matching options by category: ','Maine matches ko alag alag categories mein taqseem kar diya hai: ')+groups.map(g=>catNames[g.cat]).join(', ')+'. '+note
+    :detail+' '+note;
+  const answer=deadline||reminder?[deadline?dateText:'',reminder?how:''].filter(Boolean).join(' '):summary;
+  return {text:answer,ids:groups.flatMap(g=>g.ids),groups};
 }

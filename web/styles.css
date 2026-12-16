@@ -138,6 +138,16 @@ dialog{padding:21px;border-radius:24px}h2{font-size:25px}dialog.guide{margin:aut
 #reply:not(:empty){font-size:15px;border-left:2px solid var(--hot);padding-left:12px;margin:0 0 18px}
 #reply .prompt{width:100%;margin:6px 0;font-size:14px;background:none;border:1px solid var(--edge);padding:10px}
 #reply .prompt:hover{color:var(--green)}
+#reply .reply-group{margin-top:12px}
+#reply .cat-head{margin:8px 0 6px}
+.cat-filters{margin:16px 0 8px}
+.cat-filters+.filters{margin:8px 0 14px}
+.cat-filters .thin{gap:.42em;padding:.52em .88em}
+.cat-filters .count{font-size:.88em;font-weight:400;opacity:.78}
+.cat-group{margin-top:18px}
+.cat-group:first-of-type{margin-top:4px}
+.cat-head{display:flex;align-items:center;justify-content:space-between;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--green);margin:10px 0 8px}
+.cat-head small{background:var(--butter);color:var(--deep);border-radius:99px;padding:2px 9px;font-size:12px;letter-spacing:0}
 .track{margin-top:12px;flex-wrap:wrap}
 .track select{width:auto;font-size:14px;padding:8px 14px;margin:0;background:var(--butter);border-radius:32px}
 #lookup{margin-top:18px}
