@@ -51,6 +51,20 @@ test('static server serves client, /feed, and ../assets while blocking private s
   assert.equal(redir.status, 302);
   assert.equal(redir.headers.get('location'), '/feed');
 
+  const presRedir = await fetch(origin + '/presentation/', { redirect: 'manual' });
+  assert.equal(presRedir.status, 302);
+  assert.equal(presRedir.headers.get('location'), '/presentation');
+
+  const presRes = await fetch(origin + '/presentation');
+  assert.equal(presRes.status, 200);
+  assert.match(presRes.headers.get('content-security-policy') || '', /script-src 'self' 'unsafe-inline'/);
+  const presHtml = await presRes.text();
+  assert.match(presHtml, /Mauqa \| Hackathon pitch/);
+
+  const homeRes = await fetch(origin + '/');
+  assert.equal(homeRes.status, 200);
+  assert.match(homeRes.headers.get('content-security-policy') || '', /script-src 'self';/);
+
   for (const blocked of ['/server/accounts.mjs', '/database/schema.sql', '/api/mauqa.js', '/.env', '/.env.example', '/package.json', '/tests/auth.test.mjs', '/blender/bird.py']) {
     const res = await fetch(origin + blocked);
     assert.equal(res.status, 404, blocked);

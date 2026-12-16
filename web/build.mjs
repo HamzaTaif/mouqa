@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const webRoot = resolve(fileURLToPath(new URL('./', import.meta.url)));
 const assetsRoot = resolve(webRoot, '../assets');
+const presentationSrc = resolve(webRoot, '../Mauqa-3D.html');
 const outDir = resolve(webRoot, 'public');
 
 const clientFiles = [
@@ -37,4 +38,5 @@ for (const rel of clientFiles) {
 }
 
 await cp(assetsRoot, resolve(outDir, 'assets'), { recursive: true });
+await cp(presentationSrc, resolve(outDir, 'presentation.html'));
 console.log('Built Vercel public output at', outDir);

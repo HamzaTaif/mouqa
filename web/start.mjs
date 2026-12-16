@@ -8,9 +8,12 @@ import { dispatchDueReminders } from './server/reminders.mjs';
 
 const webRoot = resolve(fileURLToPath(new URL('./', import.meta.url)));
 const assetsRoot = resolve(webRoot, '../assets');
-const security = JSON.parse(
+const presentationFile = resolve(webRoot, '../Mauqa-3D.html');
+const vercelHeaders = JSON.parse(
   await readFile(new URL('./vercel.json', import.meta.url), 'utf8')
-).headers[0].headers;
+).headers;
+const security = vercelHeaders[0].headers;
+const presentationSecurity = vercelHeaders[1].headers;
 
 const mime = {
   '.css': 'text/css; charset=utf-8',
@@ -48,6 +51,9 @@ function resolveStatic(pathname) {
   }
   if (decoded === '/' || decoded === '/web/' || decoded === '/web' || decoded === '/feed') {
     return resolve(webRoot, 'index.html');
+  }
+  if (decoded === '/presentation' || decoded === '/presentation.html') {
+    return presentationFile;
   }
   const clean = decoded.replace(/^\/+/, '');
   if (clean.startsWith('assets/')) {
@@ -98,8 +104,15 @@ export function makeServer() {
         res.writeHead(302, { Location: '/feed' }).end();
         return;
       }
+      if (url.pathname === '/presentation/') {
+        res.writeHead(302, { Location: '/presentation' }).end();
+        return;
+      }
       const file = resolveStatic(url.pathname);
       if (!file) return res.writeHead(404).end();
+      if (file === presentationFile) {
+        for (const { key, value } of presentationSecurity) res.setHeader(key, value);
+      }
       const data = await readFile(file);
       res.setHeader('content-type', mime[extname(file)]);
       res.writeHead(200).end(req.method === 'HEAD' ? undefined : data);
